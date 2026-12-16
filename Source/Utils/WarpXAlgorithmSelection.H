@@ -191,6 +191,7 @@ AMREX_ENUM(
     FisherYates,
     Modulus,
     Standard,
+    SwapOrNot,
     Default = FisherYates
 );
 

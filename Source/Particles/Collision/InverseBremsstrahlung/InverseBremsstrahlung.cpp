@@ -42,10 +42,20 @@ InverseBremsstrahlung::InverseBremsstrahlung (std::string const& collision_name,
     pp_collisions.query_enum_sloppy("shuffling_method", m_shuffling_method, "-_");
     pp_collision_name.query_enum_sloppy("shuffling_method", m_shuffling_method, "-_");
 
+#ifndef WARPX_USE_RANDOM123
+    WARPX_ALWAYS_ASSERT_WITH_MESSAGE(m_shuffling_method != ParticleShufflingMethod::SwapOrNot,
+        collision_name + ": shuffling_method = swap_or_not requires WarpX to be built with Random123 headers.");
+#endif
+
     if (m_shuffling_method == ParticleShufflingMethod::Modulus) {
         m_modulus_rounds = 5;
         pp_collisions.query("modulus_rounds", m_modulus_rounds);
         pp_collision_name.query("modulus_rounds", m_modulus_rounds);
+    } else if (m_shuffling_method == ParticleShufflingMethod::SwapOrNot) {
+        pp_collisions.query("swap_or_not_rounds", m_swap_or_not_rounds);
+        pp_collision_name.query("swap_or_not_rounds", m_swap_or_not_rounds);
+        WARPX_ALWAYS_ASSERT_WITH_MESSAGE(m_swap_or_not_rounds > 0,
+            collision_name + ": swap_or_not_rounds must be positive.");
     }
 
 }
@@ -290,6 +300,10 @@ void InverseBremsstrahlung::doInverseBremsstrahlungWithinTile (
     // Shuffle the electrons so that the pairs used below are randomized
     if (m_shuffling_method == ParticleShufflingMethod::Modulus) {
         ModulusShuffle(n_cells, np_electrons, m_modulus_rounds, cell_offsets_electrons, indices_electrons);
+#ifdef WARPX_USE_RANDOM123
+    } else if (m_shuffling_method == ParticleShufflingMethod::SwapOrNot) {
+        SwapOrNotShuffle(n_cells, np_electrons, m_swap_or_not_rounds, cell_offsets_electrons, indices_electrons);
+#endif
     } else if (m_shuffling_method == ParticleShufflingMethod::FisherYates) {
         FisherYatesShuffle(n_cells, cell_offsets_electrons, indices_electrons);
     }

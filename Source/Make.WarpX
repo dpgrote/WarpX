@@ -104,6 +104,13 @@ ifeq ($(USE_EB),TRUE)
   USERSuffix := $(USERSuffix).EB
 endif
 
+RANDOM123_INCLUDE_DIR ?= $(WARPX_HOME)/../random123/include
+ifneq ($(wildcard $(RANDOM123_INCLUDE_DIR)/Random123/philox.h),)
+  INCLUDE_LOCATIONS += $(RANDOM123_INCLUDE_DIR)
+  DEFINES += -DWARPX_USE_RANDOM123
+  USERSuffix := $(USERSuffix).Random123
+endif
+
 ifeq ($(QED),TRUE)
   INCLUDE_LOCATIONS += $(PICSAR_HOME)/multi_physics/QED/include
   CXXFLAGS += -DWARPX_QED

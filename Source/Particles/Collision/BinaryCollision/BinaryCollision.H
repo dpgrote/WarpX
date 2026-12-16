@@ -111,10 +111,20 @@ public:
         pp_collisions.query_enum_sloppy("shuffling_method", m_shuffling_method, "-_");
         pp_collision_name.query_enum_sloppy("shuffling_method", m_shuffling_method, "-_");
 
+#ifndef WARPX_USE_RANDOM123
+        WARPX_ALWAYS_ASSERT_WITH_MESSAGE(m_shuffling_method != ParticleShufflingMethod::SwapOrNot,
+            collision_name + ": shuffling_method = swap_or_not requires WarpX to be built with Random123 headers.");
+#endif
+
         if (m_shuffling_method == ParticleShufflingMethod::Modulus) {
             m_modulus_rounds = 5;
             pp_collisions.query("modulus_rounds", m_modulus_rounds);
             pp_collision_name.query("modulus_rounds", m_modulus_rounds);
+        } else if (m_shuffling_method == ParticleShufflingMethod::SwapOrNot) {
+            pp_collisions.query("swap_or_not_rounds", m_swap_or_not_rounds);
+            pp_collision_name.query("swap_or_not_rounds", m_swap_or_not_rounds);
+            WARPX_ALWAYS_ASSERT_WITH_MESSAGE(m_swap_or_not_rounds > 0,
+                collision_name + ": swap_or_not_rounds must be positive.");
         }
 
         if (collision_type == CollisionType::PairwiseCoulomb) {
@@ -571,6 +581,10 @@ public:
             ABLASTR_PROFILE_VAR("BinaryCollision::doCollisionsWithinTile::shuffle", prof_shuffle);
             if (m_shuffling_method == ParticleShufflingMethod::Modulus) {
                 ModulusShuffle(n_cells, np1, m_modulus_rounds, cell_offsets_1, indices_1);
+#ifdef WARPX_USE_RANDOM123
+            } else if (m_shuffling_method == ParticleShufflingMethod::SwapOrNot) {
+                SwapOrNotShuffle(n_cells, np1, m_swap_or_not_rounds, cell_offsets_1, indices_1);
+#endif
             } else if (m_shuffling_method == ParticleShufflingMethod::FisherYates) {
                 FisherYatesShuffle(n_cells, cell_offsets_1, indices_1);
             }
@@ -1046,6 +1060,11 @@ public:
             if (m_shuffling_method == ParticleShufflingMethod::Modulus) {
                 ModulusShuffle(n_cells, np1, m_modulus_rounds, cell_offsets_1, indices_1);
                 ModulusShuffle(n_cells, np2, m_modulus_rounds, cell_offsets_2, indices_2);
+#ifdef WARPX_USE_RANDOM123
+            } else if (m_shuffling_method == ParticleShufflingMethod::SwapOrNot) {
+                SwapOrNotShuffle(n_cells, np1, m_swap_or_not_rounds, cell_offsets_1, indices_1);
+                SwapOrNotShuffle(n_cells, np2, m_swap_or_not_rounds, cell_offsets_2, indices_2);
+#endif
             } else if (m_shuffling_method == ParticleShufflingMethod::FisherYates) {
                 // Launch 2*n_cells threads to shuffle both species in parallel.
                 FisherYatesShuffle(n_cells, cell_offsets_1, indices_1,
@@ -1348,6 +1367,7 @@ private:
 
     ParticleShufflingMethod m_shuffling_method;
     int m_modulus_rounds;
+    int m_swap_or_not_rounds = 8;
 
     bool m_correct_energy_momentum = false;
     bool m_energy_correction_sort_by_weight = false;

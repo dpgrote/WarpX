@@ -9,6 +9,7 @@ foreach(D IN LISTS WarpX_DIMS)
           PRIVATE
             # pybind11
             ParticleBoundaryBuffer.cpp
+            ParticleShufflers.cpp
             MultiParticleContainer.cpp
             WarpXParticleContainer.cpp
         )

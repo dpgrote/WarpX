@@ -7,6 +7,10 @@
 #ifndef WARPX_PARTICLES_COLLISION_PARTICLE_SHUFFLERS_H_
 #define WARPX_PARTICLES_COLLISION_PARTICLE_SHUFFLERS_H_
 
+#ifdef WARPX_USE_RANDOM123
+#include "SwapOrNotShuffle.H"
+#endif
+
 #ifdef AMREX_USE_GPU
 #include <Utils/TextMsg.H>
 #endif

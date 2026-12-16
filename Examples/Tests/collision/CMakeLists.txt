@@ -1,6 +1,27 @@
 # Add tests (alphabetical order) ##############################################
 #
 
+if(EXISTS "${WarpX_RANDOM123_INCLUDE_DIR}/Random123/philox.h")
+    # The shuffle operates on flat index arrays and does not depend on geometry.
+    add_executable(test_swap_or_not ShuffleTest.cpp)
+    target_link_libraries(test_swap_or_not PRIVATE WarpX::lib_${WarpX_DIMS_LAST})
+    if(WarpX_COMPUTE STREQUAL CUDA)
+        setup_target_for_cuda_compilation(test_swap_or_not)
+    endif()
+    add_test(NAME test_swap_or_not COMMAND test_swap_or_not amrex.the_arena_init_size=0)
+    set_tests_properties(test_swap_or_not PROPERTIES ENVIRONMENT "OMP_NUM_THREADS=1")
+
+    add_warpx_test(
+        test_1d_collision_z_swap_or_not  # name
+        1  # dims
+        1  # nprocs
+        "inputs_test_1d_collision_z_correct_conservation collisions.shuffling_method=SwapOrNot collisions.swap_or_not_rounds=10 collision1.swap_or_not_rounds=12"  # inputs
+        "analysis_collision_1d_correct_conservation.py diags/diag1000000 diags/diag1000010"  # analysis
+        OFF  # checksum
+        OFF  # dependency
+    )
+endif()
+
 add_warpx_test(
     test_1d_collision_z  # name
     1  # dims

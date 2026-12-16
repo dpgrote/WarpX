@@ -68,6 +68,7 @@ private:
 
     ParticleShufflingMethod m_shuffling_method;
     int m_modulus_rounds;
+    int m_swap_or_not_rounds = 8;
 
 };
 
